@@ -11,7 +11,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { ExportMenu } from '@/components/ui/export-menu';
 import { MobileCardList } from '@/components/ui/mobile-card-list';
 import { Card } from '@/components/ui/card';
-import { EmptyState } from '@/components/ui/table';
+import { Table, Thead, Tbody, Tr, Th, Td, EmptyState } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
@@ -40,6 +40,45 @@ export default function UsersPage() {
   const branchNameById = new Map((branches ?? []).map((b) => [b.id, b.name]));
   const confirmAction = useConfirm();
   const signatureRequired = displaySettings?.signatureRequired ?? false;
+
+  function signatureControl(u: UserRow) {
+    return (
+      <button
+        type="button"
+        onClick={() => setSignatureUser(u)}
+        className="flex items-center gap-2 text-xs font-medium text-gold-dark hover:underline"
+      >
+        {u.signatureUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded, arbitrary origin/size
+          <img src={fileUrl(u.signatureUrl)} alt="Signature" className="h-6 max-w-16 object-contain" />
+        ) : (
+          <Badge tone={signatureRequired ? 'red' : 'neutral'}>No signature</Badge>
+        )}
+      </button>
+    );
+  }
+
+  function actionLinks(u: UserRow) {
+    return (
+      <>
+        <button onClick={() => setEditingUser(u)} className="text-xs font-medium text-slate-600 hover:text-slate-900">
+          Edit
+        </button>
+        <button onClick={() => resetPassword(u)} className="text-xs font-medium text-slate-600 hover:text-slate-900">
+          Reset password
+        </button>
+        {u.isActive ? (
+          <button onClick={() => deactivate(u.id)} className="text-xs font-medium text-red-600 hover:text-red-800">
+            Deactivate
+          </button>
+        ) : (
+          <button onClick={() => activate(u.id)} className="text-xs font-medium text-emerald-600 hover:text-emerald-800">
+            Activate
+          </button>
+        )}
+      </>
+    );
+  }
 
   async function deactivate(id: string) {
     const ok = await confirmAction({
@@ -105,61 +144,73 @@ export default function UsersPage() {
         ) : !users || users.length === 0 ? (
           <EmptyState message="No users yet." />
         ) : (
-          // A wide 8-column table here would force horizontal scrolling even on desktop, so
-          // every user is instead a full-width block whose fields wrap into 2-3 rows — see
-          // MobileCardList's doc comment.
-          <MobileCardList
-            rows={users}
-            keyField={(u) => u.id}
-            onRowClick={(u) => router.push(`/users/${u.id}`)}
-            title={(u) => `${u.firstName} ${u.lastName}`}
-            subtitle={(u) => u.jobTitle ?? u.email}
-            badge={(u) => <Badge tone={u.isActive ? 'green' : 'neutral'}>{u.isActive ? 'Active' : 'Inactive'}</Badge>}
-            fields={[
-              { label: 'Staff No.', value: (u) => u.staffNumber ?? '—' },
-              { label: 'Role', value: (u) => u.role.replace('_', ' ') },
-              { label: 'Branch', value: (u) => (u.branchId ? branchNameById.get(u.branchId) ?? '—' : 'All branches') },
-              { label: 'Email', value: (u) => u.email },
-            ]}
-            actions={(u) => (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setSignatureUser(u)}
-                  className="flex items-center gap-2 text-xs font-medium text-gold-dark hover:underline"
-                >
-                  {u.signatureUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded, arbitrary origin/size
-                    <img src={fileUrl(u.signatureUrl)} alt="Signature" className="h-6 max-w-16 object-contain" />
-                  ) : (
-                    <Badge tone={signatureRequired ? 'red' : 'neutral'}>No signature</Badge>
-                  )}
-                </button>
-                <button
-                  onClick={() => setEditingUser(u)}
-                  className="text-xs font-medium text-slate-600 hover:text-slate-900"
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={() => resetPassword(u)}
-                  className="text-xs font-medium text-slate-600 hover:text-slate-900"
-                >
-                  Reset password
-                </button>
-                {u.isActive ? (
-                  <button onClick={() => deactivate(u.id)} className="text-xs font-medium text-red-600 hover:text-red-800">
-                    Deactivate
-                  </button>
-                ) : (
-                  <button onClick={() => activate(u.id)} className="text-xs font-medium text-emerald-600 hover:text-emerald-800">
-                    Activate
-                  </button>
+          <>
+            {/* Staff No. folds into Staff, Branch folds into Role — down from 8 columns to 6 so
+                the table fits the container width without horizontal scrolling (fitContainer). */}
+            <div className="hidden md:block">
+              <Table fitContainer>
+                <Thead>
+                  <Tr>
+                    <Th className="w-[20%]">Staff</Th>
+                    <Th className="w-[16%]">Role</Th>
+                    <Th className="w-[22%]">Email</Th>
+                    <Th className="w-[12%]">Signature</Th>
+                    <Th className="w-[10%]">Status</Th>
+                    <Th className="w-[20%]" />
+                  </Tr>
+                </Thead>
+                <Tbody>
+                  {users.map((u) => (
+                    <Tr key={u.id} className="cursor-pointer" onClick={() => router.push(`/users/${u.id}`)}>
+                      <Td className="truncate">
+                        <div className="truncate font-medium text-slate-900">
+                          {u.firstName} {u.lastName}
+                        </div>
+                        <div className="truncate text-xs text-slate-500">{u.staffNumber ?? u.jobTitle ?? '—'}</div>
+                      </Td>
+                      <Td className="truncate">
+                        <Badge tone="blue">{u.role.replace('_', ' ')}</Badge>
+                        <div className="mt-0.5 truncate text-xs text-slate-500">
+                          {u.branchId ? (branchNameById.get(u.branchId) ?? '—') : 'All branches'}
+                        </div>
+                      </Td>
+                      <Td className="truncate">{u.email}</Td>
+                      <Td onClick={(e) => e.stopPropagation()}>{signatureControl(u)}</Td>
+                      <Td>
+                        <Badge tone={u.isActive ? 'green' : 'neutral'}>{u.isActive ? 'Active' : 'Inactive'}</Badge>
+                      </Td>
+                      <Td onClick={(e) => e.stopPropagation()}>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">{actionLinks(u)}</div>
+                      </Td>
+                    </Tr>
+                  ))}
+                </Tbody>
+              </Table>
+            </div>
+            <div className="md:hidden">
+              <MobileCardList
+                rows={users}
+                keyField={(u) => u.id}
+                onRowClick={(u) => router.push(`/users/${u.id}`)}
+                title={(u) => `${u.firstName} ${u.lastName}`}
+                subtitle={(u) => u.jobTitle ?? u.email}
+                badge={(u) => <Badge tone={u.isActive ? 'green' : 'neutral'}>{u.isActive ? 'Active' : 'Inactive'}</Badge>}
+                fields={[
+                  { label: 'Staff No.', value: (u) => u.staffNumber ?? '—' },
+                  { label: 'Role', value: (u) => u.role.replace('_', ' ') },
+                  { label: 'Branch', value: (u) => (u.branchId ? branchNameById.get(u.branchId) ?? '—' : 'All branches') },
+                  { label: 'Email', value: (u) => u.email },
+                ]}
+                actions={(u) => (
+                  <>
+                    {signatureControl(u)}
+                    {actionLinks(u)}
+                  </>
                 )}
-              </>
-            )}
-            emptyMessage="No users yet."
-          />
+                emptyMessage="No users yet."
+              />
+            </div>
+          </>
         )}
       </Card>
       <Pagination page={page} totalPages={totalPages} total={total} onPageChange={setPage} />

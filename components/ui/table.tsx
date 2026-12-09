@@ -1,9 +1,22 @@
 import { cn } from '@/lib/cn';
 
-export function Table({ children }: { children: React.ReactNode }) {
+/**
+ * `fitContainer` keeps the table within its container's width instead of forcing a horizontal
+ * scrollbar. It needs `table-layout: fixed`, not just dropping `min-w-max` — with the browser
+ * default `table-layout: auto`, unbreakable content (an email address, a row of action links
+ * with no wrap) still grows the table past `width: 100%` regardless of truncate/max-w classes on
+ * a cell, because auto layout sizes columns from content first and only treats `width` as a
+ * floor. Fixed layout sizes columns from the header row instead, so give each `<Th>` a `w-[n%]`
+ * there, add `truncate` (plus a `max-w-*`, since `truncate` alone doesn't shrink a cell, only
+ * clips once something else has) to any `<Td>` whose content can run long, and `flex-wrap` to a
+ * cell's inner flex row (e.g. action links) so it wraps onto a second line within its column
+ * instead of overflowing it. Omit `fitContainer` for a table that genuinely needs every column
+ * at its natural width — the default (scrolling) behavior is unchanged.
+ */
+export function Table({ children, fitContainer }: { children: React.ReactNode; fitContainer?: boolean }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-max text-left text-sm">{children}</table>
+    <div className={cn(!fitContainer && 'overflow-x-auto')}>
+      <table className={cn('w-full text-left text-sm', fitContainer ? 'table-fixed' : 'min-w-max')}>{children}</table>
     </div>
   );
 }
