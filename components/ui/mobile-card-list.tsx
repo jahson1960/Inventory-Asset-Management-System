@@ -2,12 +2,12 @@ import { cn } from '@/lib/cn';
 import { EmptyState } from './table';
 
 /**
- * A full-width, per-record block (title/subtitle/badge, then a wrapping grid of fields, then
- * actions) instead of a wide horizontally-scrolling table row. Originally mobile-only (used
- * inside a `md:hidden` wrapper alongside a `hidden md:block` <Table>); also used, unwrapped, as
- * the sole layout for tables that are too wide to read comfortably even on desktop — the field
- * grid widens at `sm`/`lg` so a record still settles into just 2-3 rows on a wide screen instead
- * of wasting width in a narrow mobile-style single column.
+ * A full-width, per-record block — identity, fields and the badge all wrap together in one line
+ * (2+ lines only if the viewport is too narrow to fit them), then actions on their own line
+ * below — instead of a wide horizontally-scrolling table row. Two rows per record covers it on
+ * anything wider than a phone. Originally mobile-only (used inside a `md:hidden` wrapper
+ * alongside a `hidden md:block` <Table>); also used, unwrapped, as the sole layout for tables
+ * too wide to read comfortably even on desktop.
  */
 
 export interface MobileCardField<T> {
@@ -55,23 +55,19 @@ export function MobileCardList<T>({
             className={cn('flex flex-col gap-2 p-4', onRowClick && 'cursor-pointer hover:bg-slate-50 active:bg-slate-100')}
             onClick={onRowClick ? () => onRowClick(row) : undefined}
           >
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+              <div className="min-w-0 shrink-0">
                 <div className="truncate font-medium text-slate-900">{title(row)}</div>
                 {subtitle?.(row) != null && <div className="truncate text-xs text-slate-500">{subtitle(row)}</div>}
               </div>
-              {badge && <div className="flex-shrink-0">{badge(row)}</div>}
+              {fieldsToShow.map((field, i) => (
+                <div key={i} className="min-w-0 shrink-0">
+                  <div className="text-xs text-slate-400">{field.label}</div>
+                  <div className="truncate text-sm text-slate-700">{field.value(row)}</div>
+                </div>
+              ))}
+              {badge && <div className="ml-auto shrink-0">{badge(row)}</div>}
             </div>
-            {fieldsToShow.length > 0 && (
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-3 lg:grid-cols-4">
-                {fieldsToShow.map((field, i) => (
-                  <div key={i} className="min-w-0">
-                    <dt className="text-xs text-slate-400">{field.label}</dt>
-                    <dd className="truncate text-slate-700">{field.value(row)}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
             {actions && (
               <div className="flex items-center gap-3 pt-1" onClick={(e) => e.stopPropagation()}>
                 {actions(row)}
