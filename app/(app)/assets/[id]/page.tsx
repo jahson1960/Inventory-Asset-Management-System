@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { Field, Label, Select, Textarea } from '@/components/ui/input';
+import { SearchableSelect } from '@/components/ui/searchable-select';
 import { ErrorAlert } from '@/components/ui/alert';
 import { PageLoading } from '@/components/ui/spinner';
 import { RequirePermission } from '@/components/require-permission';
@@ -759,14 +760,16 @@ function AssignModal({
       <form onSubmit={onSubmit}>
         <Field>
           <Label htmlFor="staff" required>Staff member</Label>
-          <Select id="staff" required value={staffId} onChange={(e) => setStaffId(e.target.value)}>
-            <option value="">Select staff</option>
-            {(staff ?? []).map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.firstName} {s.lastName}{s.staffNumber ? ` (${s.staffNumber})` : ''}
-              </option>
-            ))}
-          </Select>
+          <SearchableSelect
+            value={staffId}
+            onChange={setStaffId}
+            placeholder="Select staff"
+            searchPlaceholder="Search staff by name…"
+            options={(staff ?? []).map((s) => ({
+              value: s.id,
+              label: `${s.firstName} ${s.lastName}${s.staffNumber ? ` (${s.staffNumber})` : ''}`,
+            }))}
+          />
         </Field>
         <Field>
           <Label htmlFor="notes">Notes</Label>
