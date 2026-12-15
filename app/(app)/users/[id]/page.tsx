@@ -178,8 +178,24 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                       {a.asset?.name ?? a.assetId}
                     </Link>
                   </Td>
-                  <Td>{new Date(a.assignedAt).toLocaleDateString()}</Td>
-                  <Td>{a.returnedAt ? new Date(a.returnedAt).toLocaleDateString() : '—'}</Td>
+                  <Td>
+                    <div>{new Date(a.assignedAt).toLocaleDateString()}</div>
+                    {a.assignedBy && (
+                      <div className="text-xs text-slate-500">by {a.assignedBy.firstName} {a.assignedBy.lastName}</div>
+                    )}
+                  </Td>
+                  <Td>
+                    {a.returnedAt ? (
+                      <>
+                        <div>{new Date(a.returnedAt).toLocaleDateString()}</div>
+                        {a.returnedBy && (
+                          <div className="text-xs text-slate-500">by {a.returnedBy.firstName} {a.returnedBy.lastName}</div>
+                        )}
+                      </>
+                    ) : (
+                      '—'
+                    )}
+                  </Td>
                   <Td>
                     <Badge tone={a.acknowledged ? 'green' : 'amber'}>{a.acknowledged ? 'Yes' : 'Pending'}</Badge>
                   </Td>

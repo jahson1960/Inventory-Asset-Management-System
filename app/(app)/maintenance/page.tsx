@@ -88,6 +88,7 @@ export default function MaintenancePage() {
               <ExpandedRow label="Reported by" value={r.reportedBy ? `${r.reportedBy.firstName} ${r.reportedBy.lastName}` : '—'} />
               <ExpandedRow label="Fault" value={r.faultDescription} />
               {r.technician && <ExpandedRow label="Sent to technician" value={r.technician.name} />}
+              {r.sentBy && <ExpandedRow label="Sent by" value={`${r.sentBy.firstName} ${r.sentBy.lastName}`} />}
               {r.status === 'FULFILLED' && (
                 <>
                   <ExpandedRow label="Returned" value={r.resolvedAt ? new Date(r.resolvedAt).toLocaleDateString() : '—'} />

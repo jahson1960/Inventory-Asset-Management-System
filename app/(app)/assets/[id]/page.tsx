@@ -281,8 +281,24 @@ export default function AssetDetailPage({ params }: { params: Promise<{ id: stri
                     <Td className="font-medium text-slate-900">
                       {a.staff ? `${a.staff.firstName} ${a.staff.lastName}` : a.staffId}
                     </Td>
-                    <Td>{new Date(a.assignedAt).toLocaleDateString()}</Td>
-                    <Td>{a.returnedAt ? new Date(a.returnedAt).toLocaleDateString() : '—'}</Td>
+                    <Td>
+                      <div>{new Date(a.assignedAt).toLocaleDateString()}</div>
+                      {a.assignedBy && (
+                        <div className="text-xs text-slate-500">by {a.assignedBy.firstName} {a.assignedBy.lastName}</div>
+                      )}
+                    </Td>
+                    <Td>
+                      {a.returnedAt ? (
+                        <>
+                          <div>{new Date(a.returnedAt).toLocaleDateString()}</div>
+                          {a.returnedBy && (
+                            <div className="text-xs text-slate-500">by {a.returnedBy.firstName} {a.returnedBy.lastName}</div>
+                          )}
+                        </>
+                      ) : (
+                        '—'
+                      )}
+                    </Td>
                     <Td>
                       <Badge tone={a.acknowledged ? 'green' : 'amber'}>{a.acknowledged ? 'Yes' : 'Pending'}</Badge>
                     </Td>
@@ -350,7 +366,16 @@ export default function AssetDetailPage({ params }: { params: Promise<{ id: stri
                     </Td>
                     <Td>{m.faultDescription}</Td>
                     <Td>{m.technician?.name ?? '—'}</Td>
-                    <Td>{m.sentToTechnicianAt ? new Date(m.sentToTechnicianAt).toLocaleDateString() : '—'}</Td>
+                    <Td>
+                      {m.sentToTechnicianAt ? (
+                        <>
+                          <div>{new Date(m.sentToTechnicianAt).toLocaleDateString()}</div>
+                          {m.sentBy && <div className="text-xs text-slate-500">by {m.sentBy.firstName} {m.sentBy.lastName}</div>}
+                        </>
+                      ) : (
+                        '—'
+                      )}
+                    </Td>
                     <Td>{m.resolvedAt ? new Date(m.resolvedAt).toLocaleDateString() : '—'}</Td>
                     <Td>
                       <Badge tone={statusTone(m.status)}>{m.status === 'FULFILLED' ? 'RESOLVED' : m.status}</Badge>

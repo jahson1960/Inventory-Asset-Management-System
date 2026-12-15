@@ -150,8 +150,10 @@ function LoansTable({ filter, pageSize }: { filter: string; pageSize: number }) 
     { header: 'Asset', value: (l: AssetAssignment) => l.asset?.name ?? l.assetId },
     { header: 'Borrower', value: (l: AssetAssignment) => (l.staff ? `${l.staff.firstName} ${l.staff.lastName}` : '') },
     { header: 'Issued', value: (l: AssetAssignment) => new Date(l.assignedAt).toLocaleDateString() },
+    { header: 'Issued by', value: (l: AssetAssignment) => (l.assignedBy ? `${l.assignedBy.firstName} ${l.assignedBy.lastName}` : '') },
     { header: 'Expected return', value: (l: AssetAssignment) => (l.expectedReturnDate ? new Date(l.expectedReturnDate).toLocaleDateString() : '') },
     { header: 'Returned', value: (l: AssetAssignment) => (l.returnedAt ? new Date(l.returnedAt).toLocaleDateString() : '') },
+    { header: 'Returned by', value: (l: AssetAssignment) => (l.returnedBy ? `${l.returnedBy.firstName} ${l.returnedBy.lastName}` : '') },
     { header: 'Status', value: (l: AssetAssignment) => ASSIGNMENT_STATUS_LABELS[l.status] },
   ];
 
@@ -188,9 +190,25 @@ function LoansTable({ filter, pageSize }: { filter: string; pageSize: number }) 
                     <Tr key={l.id}>
                       <Td className="font-medium text-slate-900">{l.asset?.name ?? l.assetId}</Td>
                       <Td>{l.staff ? `${l.staff.firstName} ${l.staff.lastName}` : '—'}</Td>
-                      <Td>{new Date(l.assignedAt).toLocaleDateString()}</Td>
+                      <Td>
+                        <div>{new Date(l.assignedAt).toLocaleDateString()}</div>
+                        {l.assignedBy && (
+                          <div className="text-xs text-slate-500">by {l.assignedBy.firstName} {l.assignedBy.lastName}</div>
+                        )}
+                      </Td>
                       <Td>{l.expectedReturnDate ? new Date(l.expectedReturnDate).toLocaleDateString() : '—'}</Td>
-                      <Td>{l.returnedAt ? new Date(l.returnedAt).toLocaleDateString() : '—'}</Td>
+                      <Td>
+                        {l.returnedAt ? (
+                          <>
+                            <div>{new Date(l.returnedAt).toLocaleDateString()}</div>
+                            {l.returnedBy && (
+                              <div className="text-xs text-slate-500">by {l.returnedBy.firstName} {l.returnedBy.lastName}</div>
+                            )}
+                          </>
+                        ) : (
+                          '—'
+                        )}
+                      </Td>
                       <Td>
                         <Badge tone={ASSIGNMENT_STATUS_TONE[l.status]}>{ASSIGNMENT_STATUS_LABELS[l.status]}</Badge>
                       </Td>
@@ -208,8 +226,10 @@ function LoansTable({ filter, pageSize }: { filter: string; pageSize: number }) 
                 badge={(l) => <Badge tone={ASSIGNMENT_STATUS_TONE[l.status]}>{ASSIGNMENT_STATUS_LABELS[l.status]}</Badge>}
                 fields={[
                   { label: 'Issued', value: (l) => new Date(l.assignedAt).toLocaleDateString() },
+                  { label: 'Issued by', value: (l) => (l.assignedBy ? `${l.assignedBy.firstName} ${l.assignedBy.lastName}` : '—') },
                   { label: 'Expected return', value: (l) => (l.expectedReturnDate ? new Date(l.expectedReturnDate).toLocaleDateString() : '—') },
                   { label: 'Returned', value: (l) => (l.returnedAt ? new Date(l.returnedAt).toLocaleDateString() : '—') },
+                  { label: 'Returned by', value: (l) => (l.returnedBy ? `${l.returnedBy.firstName} ${l.returnedBy.lastName}` : '—'), hide: (l) => !l.returnedAt },
                 ]}
                 emptyMessage="Nothing here."
               />

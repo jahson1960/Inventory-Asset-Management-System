@@ -78,7 +78,7 @@ export default function MaintenanceRequestDetailPage({ params }: { params: Promi
             {request.technician && (
               <Row
                 label="Sent to technician"
-                value={`${request.technician.name}${request.sentToTechnicianAt ? ` (${new Date(request.sentToTechnicianAt).toLocaleDateString()})` : ''}`}
+                value={`${request.technician.name}${request.sentToTechnicianAt ? ` (${new Date(request.sentToTechnicianAt).toLocaleDateString()})` : ''}${request.sentBy ? ` by ${request.sentBy.firstName} ${request.sentBy.lastName}` : ''}`}
               />
             )}
             {request.status === 'FULFILLED' && (

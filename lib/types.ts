@@ -520,6 +520,7 @@ export interface AssetAssignment {
   asset?: Asset;
   staff?: CurrentUser;
   assignedBy?: { id: string; firstName: string; lastName: string; email: string };
+  returnedBy?: { id: string; firstName: string; lastName: string; email: string } | null;
 }
 
 export interface InventoryItemUnit {

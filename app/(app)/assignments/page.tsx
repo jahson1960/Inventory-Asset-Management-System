@@ -129,6 +129,9 @@ export default function AssignmentsPage() {
     { header: 'Staff', value: (a: AssetAssignment) => (a.staff ? `${a.staff.firstName} ${a.staff.lastName}` : a.staffId) },
     { header: 'Department', value: (a: AssetAssignment) => a.staff?.department?.name ?? '' },
     { header: 'Assigned', value: (a: AssetAssignment) => new Date(a.assignedAt).toLocaleDateString() },
+    { header: 'Assigned by', value: (a: AssetAssignment) => (a.assignedBy ? `${a.assignedBy.firstName} ${a.assignedBy.lastName}` : '') },
+    { header: 'Returned', value: (a: AssetAssignment) => (a.returnedAt ? new Date(a.returnedAt).toLocaleDateString() : '') },
+    { header: 'Returned by', value: (a: AssetAssignment) => (a.returnedBy ? `${a.returnedBy.firstName} ${a.returnedBy.lastName}` : '') },
     { header: 'Acknowledged', value: (a: AssetAssignment) => (a.acknowledged ? 'Yes' : 'Pending') },
     { header: 'Status', value: (a: AssetAssignment) => ASSIGNMENT_STATUS_LABELS[a.status] },
   ];
@@ -219,7 +222,31 @@ export default function AssignmentsPage() {
                 render: (a) => (a.staff ? `${a.staff.firstName} ${a.staff.lastName}` : a.staffId),
               },
               { header: 'Department', render: (a) => a.staff?.department?.name ?? '—' },
-              { header: 'Assigned', render: (a) => new Date(a.assignedAt).toLocaleDateString() },
+              {
+                header: 'Assigned',
+                render: (a) => (
+                  <>
+                    <div>{new Date(a.assignedAt).toLocaleDateString()}</div>
+                    {a.assignedBy && (
+                      <div className="text-xs text-slate-500">by {a.assignedBy.firstName} {a.assignedBy.lastName}</div>
+                    )}
+                  </>
+                ),
+              },
+              {
+                header: 'Returned',
+                render: (a) =>
+                  a.returnedAt ? (
+                    <>
+                      <div>{new Date(a.returnedAt).toLocaleDateString()}</div>
+                      {a.returnedBy && (
+                        <div className="text-xs text-slate-500">by {a.returnedBy.firstName} {a.returnedBy.lastName}</div>
+                      )}
+                    </>
+                  ) : (
+                    '—'
+                  ),
+              },
               {
                 header: 'Acknowledged',
                 render: (a) => <Badge tone={a.acknowledged ? 'green' : 'amber'}>{a.acknowledged ? 'Yes' : 'Pending'}</Badge>,
@@ -235,7 +262,16 @@ export default function AssignmentsPage() {
                 <p className="font-medium text-slate-900">{a.asset?.name ?? a.assetId}</p>
                 <p className="text-xs text-slate-500">{a.staff ? `${a.staff.firstName} ${a.staff.lastName}` : a.staffId}</p>
                 <p className="text-xs text-slate-500">{a.staff?.department?.name ?? '—'}</p>
-                <p className="text-xs text-slate-500">{new Date(a.assignedAt).toLocaleDateString()}</p>
+                <p className="text-xs text-slate-500">
+                  {new Date(a.assignedAt).toLocaleDateString()}
+                  {a.assignedBy && ` by ${a.assignedBy.firstName} ${a.assignedBy.lastName}`}
+                </p>
+                {a.returnedAt && (
+                  <p className="text-xs text-slate-500">
+                    Returned {new Date(a.returnedAt).toLocaleDateString()}
+                    {a.returnedBy && ` by ${a.returnedBy.firstName} ${a.returnedBy.lastName}`}
+                  </p>
+                )}
                 <Badge tone={ASSIGNMENT_STATUS_TONE[a.status]}>{ASSIGNMENT_STATUS_LABELS[a.status]}</Badge>
                 {renderActions(a) && <div className="pt-1">{renderActions(a)}</div>}
               </div>
@@ -245,7 +281,16 @@ export default function AssignmentsPage() {
                 <ExpandedRow label="Asset" value={a.asset?.name ?? a.assetId} />
                 <ExpandedRow label="Staff" value={a.staff ? `${a.staff.firstName} ${a.staff.lastName}` : a.staffId} />
                 <ExpandedRow label="Department" value={a.staff?.department?.name ?? '—'} />
-                <ExpandedRow label="Assigned" value={new Date(a.assignedAt).toLocaleDateString()} />
+                <ExpandedRow
+                  label="Assigned"
+                  value={`${new Date(a.assignedAt).toLocaleDateString()}${a.assignedBy ? ` by ${a.assignedBy.firstName} ${a.assignedBy.lastName}` : ''}`}
+                />
+                {a.returnedAt && (
+                  <ExpandedRow
+                    label="Returned"
+                    value={`${new Date(a.returnedAt).toLocaleDateString()}${a.returnedBy ? ` by ${a.returnedBy.firstName} ${a.returnedBy.lastName}` : ''}`}
+                  />
+                )}
                 <ExpandedRow label="Acknowledged" value={a.acknowledged ? 'Yes' : 'Pending'} />
                 <ExpandedRow label="Status" value={ASSIGNMENT_STATUS_LABELS[a.status]} />
               </div>
