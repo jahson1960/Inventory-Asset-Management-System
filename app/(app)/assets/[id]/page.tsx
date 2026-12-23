@@ -6,7 +6,7 @@ import { useApi } from '@/hooks/use-api';
 import { api, ApiError, fetchAuthenticatedObjectUrl, fileUrl, uploadFile } from '@/lib/api-client';
 import { DEFAULT_LABEL_SETTINGS, printAssetLabel } from '@/lib/label-print';
 import { DEFAULT_CONDITION_SETTINGS, printAssetCondition } from '@/lib/condition-print';
-import type { Asset, AssetAssignment, AssetStatus, ConditionPrintSettingsRecord, CurrentUser, DisplaySettingsRecord, LabelPrintSettingsRecord, MaintenanceRequestRecord, Paginated, Technician } from '@/lib/types';
+import type { Asset, AssetAssignment, AssetCustomFieldValue, AssetStatus, ConditionPrintSettingsRecord, CurrentUser, DisplaySettingsRecord, LabelPrintSettingsRecord, MaintenanceRequestRecord, Paginated, Technician } from '@/lib/types';
 import { statusTone, type BadgeTone } from '@/lib/status-tone';
 import { cn } from '@/lib/cn';
 import { Card, CardBody, CardHeader } from '@/components/ui/card';
@@ -243,6 +243,14 @@ export default function AssetDetailPage({ params }: { params: Promise<{ id: stri
               label="Warranty ends"
               value={asset.warrantyEndDate ? new Date(asset.warrantyEndDate).toLocaleDateString() : '—'}
             />
+            {(asset.customFieldValues ?? []).map((v) => (
+              <IconDetailRow
+                key={v.id}
+                icon={<TagIcon className="h-4 w-4" />}
+                label={v.field?.label ?? 'Custom field'}
+                value={formatCustomFieldValue(v)}
+              />
+            ))}
 
             <RequirePermission permission="assets.manage">
               <div className={cn('mt-3 rounded-lg border p-3', PILL_TONE_CLASSES[ASSET_STATUS_TONE[asset.status]])}>
@@ -499,6 +507,13 @@ function StatusPill({
       </select>
     </span>
   );
+}
+
+function formatCustomFieldValue(v: AssetCustomFieldValue): string {
+  if (!v.value) return '—';
+  if (v.field?.fieldType === 'BOOLEAN') return v.value === 'true' ? 'Yes' : 'No';
+  if (v.field?.fieldType === 'DATE') return new Date(v.value).toLocaleDateString();
+  return v.value;
 }
 
 function IconDetailRow({ icon, label, value, children }: { icon: ReactNode; label: string; value?: string; children?: ReactNode }) {

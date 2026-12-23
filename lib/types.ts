@@ -433,6 +433,26 @@ export interface InventoryCategory {
   isActive: boolean;
 }
 
+export type CustomFieldType = 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'DATE' | 'BOOLEAN' | 'SELECT';
+
+export interface CustomFieldDefinition {
+  id: string;
+  categoryId: string;
+  label: string;
+  fieldType: CustomFieldType;
+  options: string[] | null;
+  required: boolean;
+  position: number;
+}
+
+export interface AssetCustomFieldValue {
+  id: string;
+  assetId: string;
+  fieldId: string;
+  value: string | null;
+  field?: CustomFieldDefinition;
+}
+
 export interface UnitOfMeasure {
   id: string;
   code: string;
@@ -488,6 +508,7 @@ export interface Asset {
   currentCustodian?: CurrentUser | null;
   branch?: Branch;
   attachments?: AssetAttachment[];
+  customFieldValues?: AssetCustomFieldValue[];
   depreciation?: DepreciationResult | null;
 }
 

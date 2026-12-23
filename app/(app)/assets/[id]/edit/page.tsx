@@ -12,12 +12,14 @@ import type {
   AssetCondition,
   AssetTrackingType,
   Branch,
+  CustomFieldDefinition,
   DepreciationMethod,
   DisplaySettingsRecord,
   LocationNode,
   Paginated,
   Supplier,
 } from '@/lib/types';
+import { CustomFieldInputs } from '@/components/custom-field-inputs';
 import { Card, CardBody } from '@/components/ui/card';
 import { Field, Input, Label, Select, Textarea } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -94,6 +96,12 @@ function EditAssetForm({ asset }: { asset: Asset }) {
 
   const [trackingType, setTrackingType] = useState<AssetTrackingType>(asset.trackingType);
   const [categoryId, setCategoryId] = useState(asset.categoryId);
+  const { data: customFieldDefs } = useApi<CustomFieldDefinition[]>(
+    categoryId ? `/asset-categories/${categoryId}/custom-fields` : null,
+  );
+  const [customFieldValues, setCustomFieldValues] = useState<Record<string, string>>(
+    Object.fromEntries((asset.customFieldValues ?? []).map((v) => [v.fieldId, v.value ?? ''])),
+  );
   const [name, setName] = useState(asset.name);
   const [brand, setBrand] = useState(asset.brand ?? '');
   const [model, setModel] = useState(asset.model ?? '');
@@ -150,6 +158,7 @@ function EditAssetForm({ asset }: { asset: Asset }) {
         depreciationMethod: depreciationMethod || undefined,
         depreciationRate: depreciationMethod === 'REDUCING_BALANCE' && depreciationRate ? Number(depreciationRate) : undefined,
         notes: notes || undefined,
+        customFieldValues: (customFieldDefs ?? []).map((def) => ({ fieldId: def.id, value: customFieldValues[def.id] || undefined })),
       });
       router.push(`/assets/${asset.id}`);
     } catch (err) {
@@ -250,7 +259,16 @@ function EditAssetForm({ asset }: { asset: Asset }) {
                 )}
               </div>
               <IconInput icon={<ListIcon className="h-4 w-4" />}>
-                <Select id="category" required className="pl-9" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                <Select
+                  id="category"
+                  required
+                  className="pl-9"
+                  value={categoryId}
+                  onChange={(e) => {
+                    setCategoryId(e.target.value);
+                    if (e.target.value !== asset.categoryId) setCustomFieldValues({});
+                  }}
+                >
                   <option value="">Select category</option>
                   {(categories ?? []).map((c) => (
                     <option key={c.id} value={c.id}>
@@ -593,6 +611,13 @@ function EditAssetForm({ asset }: { asset: Asset }) {
                 />
               </IconInput>
             </Field>
+
+            <CustomFieldInputs
+              sectionNumber={3}
+              definitions={customFieldDefs ?? []}
+              values={customFieldValues}
+              onChange={(fieldId, value) => setCustomFieldValues((prev) => ({ ...prev, [fieldId]: value }))}
+            />
 
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="secondary" onClick={() => router.push(`/assets/${asset.id}`)}>

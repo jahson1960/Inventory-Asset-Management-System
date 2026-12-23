@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useApi } from '@/hooks/use-api';
 import { usePaginatedApi } from '@/hooks/use-paginated-api';
 import { api, ApiError } from '@/lib/api-client';
@@ -97,17 +98,26 @@ export function CategoryManager({
                     <Badge tone={cat.isActive ? 'green' : 'neutral'}>{cat.isActive ? 'Active' : 'Inactive'}</Badge>
                   </Td>
                   <Td>
-                    <RequirePermission permission={permission}>
-                      <button
-                        onClick={() => {
-                          setEditing(cat);
-                          setModalOpen(true);
-                        }}
-                        className="text-xs font-medium text-slate-600 hover:text-slate-900"
-                      >
-                        Edit
-                      </button>
-                    </RequirePermission>
+                    <div className="flex items-center gap-3">
+                      <RequirePermission permission={permission}>
+                        <button
+                          onClick={() => {
+                            setEditing(cat);
+                            setModalOpen(true);
+                          }}
+                          className="text-xs font-medium text-slate-600 hover:text-slate-900"
+                        >
+                          Edit
+                        </button>
+                      </RequirePermission>
+                      {isAssetCategory && (
+                        <RequirePermission permission={permission}>
+                          <Link href={`/categories/assets/${cat.id}/fields`} className="text-xs font-medium text-gold-dark hover:underline">
+                            Custom fields
+                          </Link>
+                        </RequirePermission>
+                      )}
+                    </div>
                   </Td>
                 </Tr>
               ))}
